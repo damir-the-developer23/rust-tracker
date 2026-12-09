@@ -1,0 +1,6 @@
+{
+  "name": "Rust Release Tracker",
+  "description": "Automated tracker for official Rust Stable and Beta releases, release notes, and channel transitions backed by SQLite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
