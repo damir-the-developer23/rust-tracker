@@ -1,48 +1,48 @@
 # Rust Release Tracker
 
-Веб-приложение и серверный планировщик для автоматического отслеживания официальных релизов языка программирования **Rust** по каналам **Stable** и **Beta**, с сохранением полной истории в SQLite и уведомлениями в Telegram на русском языке.
+A web app and server-side scheduler that automatically tracks official releases of the **Rust** programming language on the **Stable** and **Beta** channels, stores the full history in SQLite, and sends Telegram notifications in Russian.
 
-## Возможности
+## Features
 
-- **Автоматическая синхронизация каждые 30 минут** (`node-cron`) с повторными попытками при временной недоступности источников и журналом проверок в SQLite (`sync_runs`).
-- **Только Stable и Beta:** ежедневные сборки Nightly исключены на уровне парсера, базы данных и API.
-- **Переход Beta → Stable без дубликатов:** при стабилизации версии существующая запись Beta обновляется в Stable с сохранением истории сборок (`beta.N`) и даты первого появления.
-- **Раздельные разделы интерфейса:**
-  - `Обзор` (`/`) — текущие версии Stable и Beta, время последней синхронизации и статус сервиса;
-  - `Stable` (`/stable`) — полный каталог стабильных выпусков с поиском и сортировкой;
-  - `Beta` (`/beta`) — активная ветка Beta, расписание 6-недельного релизного цикла и история переходов в Stable;
-  - `История` (`/history`) — общая хронологическая лента с фильтрацией по каналу;
-  - `Информация` (`/info`) — детали 6-недельного цикла, статус Telegram-бота, список официальных источников и журнал синхронизаций;
-  - Страница конкретного релиза (`/releases/:version`) — подробные структурированные заметки из `RELEASES.md`, commit hash, версия Cargo и ссылки на официальные анонсы.
-- **Telegram-уведомления с переводом на русский:**
-  - Мгновенная обработка команд `/start`, `/status` и `/stop` через long polling (`getUpdates`).
-  - Отправка уведомлений при выходе нового Stable, переходе Beta → Stable и новых сборках Beta (без спама старыми версиями при первом запуске).
-  - Перевод ключевых пунктов `RELEASES.md` на русский язык через Gemini API с сохранением технических идентификаторов и кешированием в SQLite.
+- **Automatic sync every 30 minutes** (`node-cron`) with retries when sources are temporarily unavailable, and a log of every check in SQLite (`sync_runs`).
+- **Stable and Beta only:** daily Nightly builds are excluded at the parser, database, and API levels.
+- **Beta → Stable transition without duplicates:** when a version is stabilized, its existing Beta record is promoted to Stable, preserving the build history (`beta.N`) and the date it first appeared.
+- **Separate UI sections:**
+  * `Overview` (`/`) — current Stable and Beta versions, last sync time, and service status;
+  * `Stable` (`/stable`) — full catalog of stable releases with search and sorting;
+  * `Beta` (`/beta`) — the active Beta branch, the 6-week release cycle schedule, and the history of promotions to Stable;
+  * `History` (`/history`) — a combined chronological feed with channel filtering;
+  * `Info` (`/info`) — details of the 6-week cycle, Telegram bot status, the list of official sources, and the sync log;
+  * Release page (`/releases/:version`) — detailed, structured notes from `RELEASES.md`, commit hash, Cargo version, and links to official announcements.
+- **Telegram notifications translated into Russian:**
+  * Instant handling of the `/start`, `/status`, and `/stop` commands via long polling (`getUpdates`).
+  * Notifications for new Stable releases, Beta → Stable transitions, and new Beta builds (no spam about old versions on first run).
+  * Key `RELEASES.md` items are translated into Russian via the Gemini API, preserving technical identifiers and cached in SQLite.
 
-## Официальные источники данных
+## Official Data Sources
 
-- `https://static.rust-lang.org/dist/channel-rust-stable.toml` — манифест текущего стабильного канала
-- `https://static.rust-lang.org/dist/channel-rust-beta.toml` — манифест текущей ветки Beta
-- `https://blog.rust-lang.org/releases.json` — исторический индекс официальных анонсов Rust
-- `https://raw.githubusercontent.com/rust-lang/rust/master/RELEASES.md` — подробные release notes по каждой версии
-- `https://forge.rust-lang.org/` — график 6-недельного цикла выпуска Rust
+- `https://static.rust-lang.org/dist/channel-rust-stable.toml` — current stable channel manifest
+- `https://static.rust-lang.org/dist/channel-rust-beta.toml` — current Beta branch manifest
+- `https://blog.rust-lang.org/releases.json` — historical index of official Rust announcements
+- `https://raw.githubusercontent.com/rust-lang/rust/master/RELEASES.md` — detailed release notes for each version
+- `https://forge.rust-lang.org/` — Rust 6-week release cycle schedule
 
-## Стек
+## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons
 - **Backend:** Node.js 22+ (`node:sqlite`), Express, `node-cron`, `smol-toml`, `@google/genai`
 
-## Локальный запуск
+## Running Locally
 
-Требуется **Node.js `>= 22.14`** (используется встроенный модуль `node:sqlite`).
+Requires **Node.js `>= 22.14`** (uses the built-in `node:sqlite` module).
 
-1. Установите зависимости:
+1. Install dependencies:
 
 ```bash
 npm install --include=dev --legacy-peer-deps
 ```
 
-2. При необходимости создайте `.env` на основе `.env.example` (не добавляйте `.env` в Git):
+2. Optionally, create a `.env` file based on `.env.example` (do not commit `.env` to Git):
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -51,44 +51,44 @@ TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 TELEGRAM_CHAT_ID=your_numeric_chat_id
 ```
 
-3. Запустите сервер в режиме разработки (порт `3000`):
+3. Start the development server (port `3000`):
 
 ```bash
 npm run dev
 ```
 
-4. Для сборки и запуска в продакшене:
+4. Build and run in production:
 
 ```bash
 npm run build
 npm start
 ```
 
-### Полезные команды
+### Useful Commands
 
 ```bash
-npm run lint                                                                       # Проверка TypeScript (tsc --noEmit)
-npx --yes tsx --test src/server/*.test.ts                                          # Запуск модульных и интеграционных тестов
+npm run lint                                 # TypeScript check (tsc --noEmit)
+npx --yes tsx --test src/server/*.test.ts    # Run unit and integration tests
 ```
 
-## Переменные окружения
+## Environment Variables
 
-| Переменная | Обязательна | Описание |
-| --- | --- | --- |
-| `PORT` | Нет | Порт HTTP-сервера (по умолчанию `3000`) |
-| `APP_URL` | Нет | Публичный URL приложения для ссылок в Telegram-сообщениях |
-| `TELEGRAM_BOT_TOKEN` | Нет | Токен Telegram-бота от `@BotFather` |
-| `TELEGRAM_CHAT_ID` | Нет | ID чата/канала по умолчанию (можно через запятую); также работает подписка через `/start` |
-| `TELEGRAM_POLLING` | Нет | Установите `false`, если нужно отключить опрос команд на дополнительном экземпляре |
-| `GEMINI_API_KEY` | Нет | Ключ Gemini API для перевода `RELEASES.md` на русский (при отсутствии отправляется оригинал) |
+| Variable             | Required | Description                                                                                   |
+| -------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `PORT`               | No       | HTTP server port (default `3000`)                                                             |
+| `APP_URL`            | No       | Public app URL used for links in Telegram messages                                            |
+| `TELEGRAM_BOT_TOKEN` | No       | Telegram bot token from `@BotFather`                                                          |
+| `TELEGRAM_CHAT_ID`   | No       | Default chat/channel ID (comma-separated for several); subscribing via `/start` also works    |
+| `TELEGRAM_POLLING`   | No       | Set to `false` to disable command polling on an additional instance                           |
+| `GEMINI_API_KEY`     | No       | Gemini API key for translating `RELEASES.md` into Russian (if absent, the original is sent)   |
 
-## Деплой на Render (Web Service)
+## Deploying to Render (Web Service)
 
-- **Root Directory:** оставить пустым
+- **Root Directory:** leave empty
 - **Build Command:** `npm install --include=dev --legacy-peer-deps && npm run build`
-- **Start Command:** `npx tsx server.ts` *(или `npm start` при `NODE_VERSION=22.22.0`)*
-- **Environment:** добавьте `NODE_VERSION=22.22.0`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `GEMINI_API_KEY` и `APP_URL`
+- **Start Command:** `npx tsx server.ts` *(or `npm start` with `NODE_VERSION=22.22.0`)*
+- **Environment:** add `NODE_VERSION=22.22.0`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `GEMINI_API_KEY`, and `APP_URL`
 
-## Лицензия
+## License
 
-Проект распространяется под лицензией [MIT](LICENSE).
+This project is distributed under the [MIT](https://codeberg.org/DamirDev/rust-version-tracker/src/branch/main/LICENSE) license.
